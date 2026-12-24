@@ -6,6 +6,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q amethyst-tools-source-1_4_0.zip
+      - name: Add Fabric plugin repository
+        working-directory: amethyst-tools
+        run: |
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          rootProject.name = 'amethyst-tools'
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,4 +31,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: amethyst-tools
-          path: amethyst-tools/build/libs/
+          pat
