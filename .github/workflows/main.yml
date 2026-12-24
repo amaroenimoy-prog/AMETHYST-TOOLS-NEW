@@ -1,18 +1,21 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - run: unzip -q amethyst-tools-source-1_4_0.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x ./gradlew
-      - run: ./gradlew build
+        with:
+          gradle-version: "9.2.1"
+      - run: gradle build
+        working-directory: amethyst-tools
       - uses: actions/upload-artifact@v4
         with:
           name: amethyst-tools
-          path: build/libs/
+          path: amethyst-tools/build/libs/
