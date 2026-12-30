@@ -5,21 +5,28 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q amethyst-tools-source-1_4_0.zip
-      - working-directory: amethyst-tools
+
+      - name: Unzip the newest source zip in the repo
         run: |
-          echo "pluginManagement { repositories { maven { url = 'https://maven.fabricmc.net/' }; mavenCentral(); gradlePluginPortal() } }" > settings.gradle
-          echo "rootProject.name = 'amethyst-tools'" >> settings.gradle
+          ZIP=$(ls amethyst-tools-source-*.zip | sort -V | tail -n 1)
+          echo "Using $ZIP"
+          unzip -q "$ZIP"
+          ls amethyst-tools
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.2.1"
-      - run: gradle build
+          gradle-version: 8.14.3
+
+      - name: Build
         working-directory: amethyst-tools
+        run: gradle build --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: amethyst-tools
-          path: amethyst-tools/build/libs/
+          path: amethyst-tools/build/libs/*.jar
